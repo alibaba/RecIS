@@ -1,3 +1,90 @@
+# 🚀 RecIS v1.1.0 Release Notes
+
+We are excited to announce the release of **RecIS v1.1.0**. This version marks a significant milestone with the introduction of **Model Bank 1.0**, native **ROCm support**, and substantial performance optimizations for large-scale embedding tables.
+
+---
+
+## 🌟 Key Highlights
+
+| Category | Description |
+| --- | --- |
+| **🏆 Framework** | **Model Bank 1.0** officially arrives; New **Negative Sampler** and **RTP Exporter** support. |
+| **⚡ Performance** | Introduction of **Auto-resizing Hash Tables** and **Fused AdamW TF** CUDA operations. |
+| **🌐 Compatibility** | Expanded hardware support for **AMD ROCm**; Fixed non-NVIDIA device kernel launches. |
+| **🛡️ Robustness** | Improved multi-node synchronization and robust handling for empty tensor edge cases. |
+
+---
+
+## 📝 Detailed Changelog
+
+### Bug Fixes
+
+* **checkpoint:** fix mos version format, update use openlm api
+* **checkpoint:** refine torch_rank_weights_embs_table_multi_shard.json format
+* **checkpoint:** walk around save bug, deal with xpfs model path
+* **embedding:** fix empty kernel launch in non-nvidia device
+* **embedding:** fix insert when size == 1
+* **framework:** add an option for algo_config  for export
+* **framework:** fix bugs of invalid index, grad accumulation; add clear child feat
+* **framework:** fix eval in trainer
+* **framework:** fix fg && exporter bugs
+* **framework:** fix load extra info not in ckpt
+* **framework:** fix loss backward
+* **framework:** fix some bug of model bank
+* **framework:** fix window io failover
+* **framework:** reset io state when start another epoch
+* **io:** fix batch_convert row_splits when dataset read empty data
+* **io:** fix None data when window switch
+* **io:** fix odps import bug
+* **io:** use openstorage get_table_size directly
+* **ops:** fix bug in fast atomic operations
+* **ops:** fix dense_to_ragged op when check_invalid=False ([#14](https://github.com/alibaba/RecIS/issues/14))
+* **ops:** fix edge cases for empty tensors and improve CUDA kernel handling
+* **ops:** fix emb segment reduce mean op
+* **ops:** handle empty tensor inputs in ragged ops
+* **optimizer:** step add 1 should be in-place
+* **serialize:** fix bug of file sync of multi node
+* **serialize:** fix bug of load tensor
+* **serialize:** fix bug when load by oname
+* **serialize:** fix bug when tensor num < parallel num
+* **tools:** fix torch_fx_tool string format
+
+
+### Features
+
+* **checkpoint:** add label for ckpt
+* **checkpoint:** load dense optimizer by named_parameters
+* **docs:** add model bank docs
+* **embedding:** add monitor for ids/embs
+* **embedding:** expose methods to retrieve child ids and embs from the coalesced hashtable; fix clear method of hashtable
+* **framework,checkpoint:** change checkpointmanager to save/load hooks
+* **framework:** [internal] add negative sampler
+* **framework:** add exporter for rtp
+* **framework:** add skip option in model bank
+* **framework:** add some utility to RaggedTensor
+* **framework:** add window_iter for window pipline
+* **framework:** collect eval result for hooks and fix after_data bug
+* **framework:** enable amp by options
+* **framework:** impl-independent monitor
+* **framework:** model bank 1.0
+* **framework:** support filter hashtable for saver, update hook for window, fix metric
+* **io:** add  adaptor filter by scene
+* **io:** add new dedup option for neg sampler
+* **io:** add standard fg for input features
+* **ops:** add fused AdamW TF CUDA operation
+* **ops:** add parse_sample_id ops
+* **packaging:** support ROCm
+* **serialize:** update load metric interface
+* update column-io to support ROCm device
+
+
+### Performance Improvements
+
+* **embedding:** use auto-resizing hash table
+
+---
+
+
 # [1.0.0] - 2025-09-11
 
 ## 🎉 Initial Release
