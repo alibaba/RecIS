@@ -1,3 +1,126 @@
+# 🚀 RecIS v1.2.0 Release Notes
+
+We are excited to announce the release of **RecIS v1.2.0**. This version brings **offline server** support, **MFU/MFU metrics** monitoring, **sparse Adagrad** optimizer, **trace writer v2**, and syncs **column-io 0.3.0** with comprehensive open-source cleanup.
+
+---
+
+## 🌟 Key Highlights
+
+| Category | Description |
+| --- | --- |
+| **🏆 Framework** | **Offline Server** support; **Trace Writer v2**; **Sparse Adagrad** optimizer; **MFU metrics** monitoring. |
+| **⚡ Performance** | Optimized checkpoint save latency; Removed useless unique in grad worker mean. |
+| **🔧 Open-Source** | Synced **column-io 0.3.0**; Fixed INTERNAL_VERSION conditional compilation; Removed internal submodule dependencies; Fixed `from_list_string` empty array bug. |
+| **🌐 Compatibility** | Support build on multiple Python 3.x versions; Python 3.13 compatibility fixes. |
+
+---
+
+## 📝 Detailed Changelog
+
+### Features
+
+* **ci:** parallelize twine upload (xargs -P 8) and fail-fast in yuque docs
+* **ci:** recis ppu whl rename from [ppu] to [cuppu], same with column-io
+* **embedding:** add custom combiner registry
+* **embedding:** embedding engine add insert api
+* **embedding:** EmbeddingEngine no_reduce returns post-a2a embedding
+* **embedding:** enable pinned memory for cpu hashtable
+* **embedding:** support fp16 & bf16 in constant generator.
+* **feature_engine,ops,framework,embedding:** add topk & ragged index functions.
+* **framework:** add flops_metric in monitor by profiler
+* **framework:** add mos metric report and mean metric ops
+* **framework:** add stateful point type metric_sticky
+* **framework:** Align checkpoint management with openlm_hub standards
+* **framework:** enable export without sparse
+* **framework:** impl sparse adagrad optimizer
+* **framework:** model bank load tf convert dense pkl
+* **framework:** offline_server支持更多的返回类型
+* **framework:** python3.13移除cgi修复及微调metric采集逻辑
+* **framework:** support build logic on multiple py3.x version
+* **framework:** support offline server in recis
+* **framework:** supports MFU metrics (either auto-calc or manually configured)
+* **framework:** trace_writer v2
+* **framework:** 统一管理版本名称 & ⚠️(breaking) 切换fslib模块的默认编译标准为abi=1
+* **framework:** update cmake to gt 3.28
+* **framework:** upgrade fslib & open alog.
+* **framework:** upgrade fslib to singleton version
+* **io:** add compress flag for _indicator handling
+* **io:** adapted to old column_io version
+* **io:** ComboOdpsDataset
+* **io:** create trace partition via tunnel when supported
+* **io:** support user-defined tensor modules in dataset base
+* **io:** Trace hook compatibility with multi-cloud clusters
+* **io:** Trace hook compatibility with specical clusters
+* **ops:** add compute real length op
+* **ops:** add fused djb2hash and sdbmhash op
+* **ops:** add multi hash ops for feature engine
+* **ops:** add weight decay for adagrad, enable grad norm tool
+* **ops:** support ppu170 sdk.
+* **ops,framework:** add mask op, update fg for search
+* **serialize:** support save and load model without sparse
+
+### Bug Fixes
+
+* **checkpoint:** add storage prefix while update mos uri with xpfs.
+* **checkpoint:** fix bug about load optim when use accelerate
+* **checkpoint:** fix bug of checkpointreader slowly
+* **embedding:** prevent CG probe index wraparound
+* **embedding:** remove duplicate ids & keep first while loading.
+* **embedding,serialize:** fix nan values during checkpoint loading
+* **framework:** accelerator will warp named_optimizer to accelearte_optimizer
+* **framework:** correct file system checks for checkpoint retrieval
+* **framework:** create new version for model_export
+* **framework:** fix bug of grad accumulate
+* **framework:** fix bug when path not exists
+* **framework:** fix peak FLOPS for gpu cards
+* **framework:** fix RTP torch_fx_tool typo bug
+* **framework:** log_writer compile error in higher gcc version
+* **framework:** refine logger hook and fix mos import
+* **framework:** sync after save
+* **framework:** update search RTP export_torch_fx_tool
+* **io:** do not save io state for odps window io
+* **io:** fix bug of cannot append to ec file
+* **io:** io_state is saved along with the checkpoint
+* **io:** remove lock and mp
+* **io:** return lake window end state
+* **ops:** fix 3D cutoff bounds check
+* **ops:** fix build issue in rocm
+* **ops:** fix launch failure of cutoff
+* **ops:** fix runtime dispatch in segment_reduce forward/backward, segment_mean, ragged_tile_backward for FP16/BFloat16 support
+* **serialize:** fix issue of slow loading
+* **serialize:** read json file after writing done
+* **framework:** do not report MOS metrics for checkpoints that have already been deleted
+
+### Performance Improvements
+
+* **framework,serialize:** optimize checkpoint save latency
+* **ops,embedding:** rm grad worker mean useless unique && useless item in gen_segment_ids
+
+### Documentation
+
+* **docs:** add note abput using output_dir in model_bank
+* **docs:** add notable work based on RecIS
+
+### Build
+
+* **build:** update middle version
+* **ci:** fix package version for amd
+
+### Open-Source Cleanup
+
+* **column-io:** Sync column-io 0.3.0 from internal master with open-source cleanup
+* **column-io:** Fix INTERNAL_VERSION conditional compilation (py_interface, dataset_impl, arrow_reader links)
+* **column-io:** Fix cmake URLs to use GitHub public links (rapidjson, protobuf, googletest, zlib)
+* **column-io:** Clean up internal references (ODPS endpoints, internal paths, kmonitor dependencies)
+* **column-io:** Fix `from_list_string` empty array bug (prevent `all([])` returning True)
+* **column-io:** Remove hardcoded Alibaba Cloud AccessKey from integration tests
+* **column-io:** Replace hardcoded ODPS paths with environment variables
+* **framework:** Remove internal submodule `torch_fx_tool` and conditionalize import
+* **framework:** Conditionalize `openlm_hub` import in `mos.py`
+* **ci:** Remove `.aoneci/` directory
+
+---
+
 # 🚀 RecIS v1.1.0 Release Notes
 
 We are excited to announce the release of **RecIS v1.1.0**. This version marks a significant milestone with the introduction of **Model Bank 1.0**, native **ROCm support**, and substantial performance optimizations for large-scale embedding tables.
