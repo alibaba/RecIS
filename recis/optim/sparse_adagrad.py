@@ -61,10 +61,11 @@ class SparseAdagrad(SparseOptimizer):
         lr=1e-3,
         lr_decay: float = 0,
         initial_accumulator_value: float = 0,
-        eps: float = 1e-10,
+        eps=1e-10,
         weight_decay: float = 0,
+        save_update_info_interval: int = 0,
     ) -> None:
-        """Initialize SparseAdam optimizer with specified hyperparameters.
+        """Initialize SparseAdagrad optimizer with specified hyperparameters.
 
         Args:
             param_dict (dict): Dictionary of sparse parameters to optimize.
@@ -74,6 +75,9 @@ class SparseAdagrad(SparseOptimizer):
             lr_decay (float, optional): learning rate decay (default: 0)
             initial_accumulator_value (float, optional): initial value of the sum of squares of gradients (default: 0)
             eps (float, optional): term added to the denominator to improve numerical stability (default: 1e-10)
+            weight_decay (float, optional): weight decay (L2 penalty). Defaults to 0.
+            save_update_info_interval (int, optional): Interval for saving update information.
+                Defaults to 0 (never save). Set to 1 to save every step, 2 to save every 2 steps, etc.
 
         Note:
             The SparseAdagrad implemented here operates on RecIS HashTables.
@@ -88,9 +92,8 @@ class SparseAdagrad(SparseOptimizer):
         self._eps = eps
         self._weight_decay = weight_decay
         self._initial_accumulator_value = initial_accumulator_value
+        self._save_update_info_interval = save_update_info_interval
 
-        # Create the underlying C++ optimizer implementation
-        print(f"param_dict is {param_dict}")
         self._imp = torch.classes.recis.SparseAdagrad.make(
             param_dict,
             self._lr,
@@ -98,4 +101,106 @@ class SparseAdagrad(SparseOptimizer):
             self._initial_accumulator_value,
             self._eps,
             self._weight_decay,
+            self._save_update_info_interval,
         )
+
+    def get_step_update_info(self) -> dict:
+        """Get update information from the last optimizer step.
+
+        This method returns a dictionary containing information about which
+        parameters were updated in the last step, including the indices that
+        were updated, their corresponding state_sum values, parameter values
+        before and after the update, and gradient values.
+
+        Returns:
+            dict: A dictionary where keys are parameter names with suffixes:
+                - "{param_name}_updated_indices": Tensor of indices that were updated
+                - "{param_name}_updated_state_sum": Tensor of state_sum values for updated indices (before update)
+                - "{param_name}_updated_params_before": Tensor of parameter values before update
+                - "{param_name}_updated_params_after": Tensor of parameter values after update
+                - "{param_name}_updated_grad": Tensor of gradient values used for update
+                - "{param_name}_last_saved_step": The step number when this update info was last saved
+                If update info was not saved for the last step, or the step had
+                no updated sparse rows, this method returns an empty dictionary.
+
+        Note:
+            Update info collection is disabled by default. When enabled, it
+            allocates tensors for the active sparse rows in the saved step and
+            can increase memory usage.
+
+        Example:
+            .. code-block:: python
+
+                optimizer.step()
+                update_info = optimizer.get_step_update_info()
+
+                for key, value in update_info.items():
+                    print(f"{key}: shape={value.shape}, dtype={value.dtype}")
+
+                # Access specific information
+                indices = update_info["hashtable_name_updated_indices"]
+                state_sum_before = update_info["hashtable_name_updated_state_sum"]
+                params_before = update_info["hashtable_name_updated_params_before"]
+                params_after = update_info["hashtable_name_updated_params_after"]
+                grad = update_info["hashtable_name_updated_grad"]
+                last_saved_step = update_info["hashtable_name_last_saved_step"]
+
+                # Clear update info if needed
+                optimizer.clear_step_update_info()
+        """
+        update_info = self._imp.get_step_update_info()
+        return dict(update_info)
+
+    def clear_step_update_info(self) -> None:
+        """Clear the update information stored from the last step.
+
+        This method clears the stored update information to free memory
+        and prepare for the next step. Call this method after you have
+        processed the update information if you no longer need it.
+
+        Example:
+            .. code-block:: python
+
+                optimizer.step()
+                update_info = optimizer.get_step_update_info()
+                # Process update_info...
+                optimizer.clear_step_update_info()
+        """
+        self._imp.clear_step_update_info()
+
+    def set_save_update_info_interval(self, interval: int) -> None:
+        """Set the interval for saving update information.
+
+        Args:
+            interval (int): Interval for saving update information. Must be >= 0.
+                A value of 0 means never save (default), 1 means save every step,
+                2 means save every 2 steps, etc.
+
+        Example:
+            .. code-block:: python
+
+                # Save update info every 100 steps to reduce overhead
+                optimizer.set_save_update_info_interval(100)
+
+                # Never save update info
+                optimizer.set_save_update_info_interval(0)
+        """
+        self._imp.set_save_update_info_interval(interval)
+        self._save_update_info_interval = interval
+
+    def save_update_info_interval(self) -> int:
+        """Get the current interval for saving update information.
+
+        Returns:
+            int: The current save interval. 0 means never save.
+
+        Example:
+            .. code-block:: python
+
+                interval = optimizer.save_update_info_interval()
+                if interval == 0:
+                    print("Update info is not being saved")
+                else:
+                    print(f"Update info is saved every {interval} steps")
+        """
+        return self._imp.save_update_info_interval()
