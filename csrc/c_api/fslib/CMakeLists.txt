@@ -1,11 +1,12 @@
-set(RECIS_FSLIB_DEPENDENCY_URL "$ENV{RECIS_FSLIB_DEPENDENCY_URL}")
 file(GLOB fslib_c_api_CC "*.cc")
 
-if(DEFINED NEED_FSLIB_ABI AND NEED_FSLIB_ABI EQUAL 0)
-    set(ZIP_URL "${RECIS_FSLIB_DEPENDENCY_URL}")
-else()
-    set(ZIP_URL "${RECIS_FSLIB_DEPENDENCY_URL}")
+set(RECIS_FSLIB_DEPENDENCY_URL "" CACHE STRING
+    "URL of the optional fslib dependency archive")
+if(RECIS_FSLIB_DEPENDENCY_URL STREQUAL "")
+    message(FATAL_ERROR
+        "RECIS_FSLIB_DEPENDENCY_URL is required when building fslib support")
 endif()
+set(ZIP_URL "${RECIS_FSLIB_DEPENDENCY_URL}")
 set(ZIP_FILE "${CMAKE_BINARY_DIR}/xdl_fslib_dependency.tar.gz")
 set(DEPS_DIR "${CMAKE_BINARY_DIR}/fs_deps")
 
