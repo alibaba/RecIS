@@ -73,6 +73,10 @@ def _make_lake_dataset(select_columns):
     """
     if not all((LAKE_STORAGE, LAKE_PROJECT, LAKE_TABLE)):
         raise unittest.SkipTest("Set LAKE_STORAGE, LAKE_PROJECT and LAKE_TABLE")
+    if not all((LAKE_STORAGE, LAKE_PROJECT, LAKE_TABLE)):
+        raise unittest.SkipTest("Set LAKE_STORAGE, LAKE_PROJECT and LAKE_TABLE")
+    if not all((LAKE_STORAGE, LAKE_PROJECT, LAKE_TABLE)):
+        raise unittest.SkipTest("Set LAKE_STORAGE, LAKE_PROJECT and LAKE_TABLE")
     lake_config = LakeConfig(
         storageName=LAKE_STORAGE,
         projectName=LAKE_PROJECT,
